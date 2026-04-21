@@ -1,0 +1,18 @@
+[Unit]
+Description=Lab4 HTTP Service
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/opt/lab4-service/html
+ExecStart=/usr/bin/python3 -m http.server 8000 --bind 0.0.0.0
+Restart=on-failure
+RestartSec=5
+
+# Перенаправляем логи в journal (по умолчанию так и есть, но для ясности)
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

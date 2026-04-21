@@ -1,0 +1,1 @@
+inventory.ini *.key *.crt *.csr *.pem *.log .DS_Store __pycache__/
