@@ -1,0 +1,63 @@
+---
+- name: Deploy Lab4 HTTP Service
+  hosts: lab4
+  become: yes
+  tasks:
+    - name: Install required packages
+      apt:
+        name:
+          - python3
+          - curl
+          - git
+        state: present
+        update_cache: yes
+
+    - name: Create service directories
+      file:
+        path: /opt/lab4-service/html
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Deploy index.html
+      copy:
+        src: ../html/index.html
+        dest: /opt/lab4-service/html/index.html
+        mode: '0644'
+        owner: root
+        group: root
+
+    - name: Deploy service.sh
+      copy:
+        src: ../scripts/service.sh
+        dest: /opt/lab4-service/service.sh
+        mode: '0755'
+        owner: root
+        group: root
+
+    - name: Deploy systemd unit file
+      copy:
+        src: ../systemd/lab4-service.service
+        dest: /etc/systemd/system/lab4-service.service
+        mode: '0644'
+        owner: root
+        group: root
+
+    - name: Reload systemd daemon
+      systemd:
+        daemon_reload: yes
+
+    - name: Enable and start lab4-service
+      systemd:
+        name: lab4-service
+        enabled: yes
+        state: started
+
+    - name: Healthcheck - verify service is running
+      uri:
+        url: http://127.0.0.1:8000/
+        method: GET
+        status_code: 200
+        return_content: yes
+      register: healthcheck_result
